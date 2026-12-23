@@ -129,10 +129,11 @@ user email role="ROLE_SUPER_ADMIN":
 test *args:
     {{ exec }} php vendor/bin/phpunit "$@"
 
-# Composer validation, YAML, Twig, the container and the mapping
+# --no-check-publish: create-project removes name and description, which only a published package needs
+[doc('Composer validation, YAML, Twig, the container and the mapping')]
 [group('checks')]
 lint:
-    {{ exec }} composer validate --strict
+    {{ exec }} composer validate --strict --no-check-publish
     {{ console }} lint:yaml config translations --parse-tags
     {{ console }} lint:twig templates
     {{ console }} lint:container
