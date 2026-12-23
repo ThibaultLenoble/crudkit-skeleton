@@ -1,5 +1,9 @@
 # Everything runs inside the app container: never PHP or Composer on the host.
 
+# The classic builder: bake refuses to read the project when its path holds an accented letter
+# that the terminal spells another way (macOS), asking for --allow=fs.read=<the project>
+export COMPOSE_BAKE = false
+
 DC = docker compose --project-directory . --env-file .env.docker -f docker/compose/dev/docker-compose.yml
 
 # In the CI (GitLab sets CI=true) the job container already is the PHP environment
