@@ -1,4 +1,6 @@
 {
+    "name": "crudkit/crudkit-skeleton",
+    "description": "A blank Symfony application with crudkit/crudkit-bundle installed: start a back-office with composer create-project.",
     "type": "project",
     "keywords": [
         "symfony",
@@ -6,7 +8,7 @@
         "crud",
         "admin"
     ],
-    "license": "proprietary",
+    "license": "MIT",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
