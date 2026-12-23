@@ -1,0 +1,2 @@
+# Left out of the package: create-project resolves the latest compatible versions
+/composer.lock export-ignore
