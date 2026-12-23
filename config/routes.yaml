@@ -1,4 +1,9 @@
 # yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
 
+# Not "routing.controllers": it also loads the controllers of CrudKit, without the /admin prefix
+# that config/routes/crud_kit.yaml gives them and that the access_control rules rely on
 controllers:
-    resource: routing.controllers
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
