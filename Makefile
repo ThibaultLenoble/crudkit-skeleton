@@ -1,9 +1,5 @@
 # Everything runs inside the app container: never PHP or Composer on the host.
 
-# The classic builder: bake refuses to read the project when its path holds an accented letter
-# that the terminal spells another way (macOS), asking for --allow=fs.read=<the project>
-export COMPOSE_BAKE = false
-
 DC = docker compose --project-directory . --env-file .env.docker -f docker/compose/dev/docker-compose.yml
 
 # In the CI (GitLab sets CI=true) the job container already is the PHP environment
@@ -18,8 +14,14 @@ BIN      = $(EXEC) php vendor/bin
 
 COMPOSE_PROJECT_NAME := $(shell sh -c "grep -E '^COMPOSE_PROJECT_NAME=' .env.docker 2>/dev/null | tail -n1 | cut -d '=' -f2 | tr -d '\r'")
 
+# The image is built by `docker build`, not by Compose: Compose builds through buildx bake, which
+# refuses some project paths with an accent on macOS ("additional privileges requested:
+# --allow=fs.read=…") and cannot be told otherwise. Same image name as in the compose file.
+BUILD = docker build -f docker/app/Dockerfile -t $(COMPOSE_PROJECT_NAME)-app \
+	--build-arg USER_ID=$$(id -u) --build-arg GROUP_ID=$$(id -g) .
+
 .DEFAULT_GOAL := help
-.PHONY: help init ports up down restart rebuild destroy logs shell install update composer console \
+.PHONY: help init ports build up down restart rebuild destroy logs shell install update composer console \
 	db-migrate db-reset user test lint audit qa
 
 help: ## Show this help
@@ -35,7 +37,8 @@ init: ## First setup: .env.docker, ports, images, dependencies, database
 		echo ".env.docker created from .env.docker.dist"; \
 	fi
 	$(MAKE) ports
-	$(DC) up -d --build --wait
+	$(MAKE) build
+	$(DC) up -d --wait
 	$(MAKE) install
 	$(MAKE) db-migrate
 	$(MAKE) up
@@ -58,8 +61,11 @@ down: ## Stop the containers
 restart: ## Restart the containers
 	$(DC) restart
 
-rebuild: ## Rebuild the images and restart
-	$(DC) build --pull
+build: ## Build the PHP image
+	$(BUILD)
+
+rebuild: ## Rebuild the PHP image from fresh base images and restart
+	$(BUILD) --pull
 	$(DC) up -d --force-recreate
 
 destroy: ## Stop the containers and delete their volumes (database included)
