@@ -6,15 +6,22 @@ Requirements: Docker, and the shared Traefik of your machine (external network `
 
 ## Start a project
 
+With Docker only, no PHP or Composer on your machine:
+
 ```bash
-composer create-project crudkit/crudkit-skeleton my-app
+docker run --rm -it -u "$(id -u):$(id -g)" -v "$PWD":/app -w /app composer \
+  create-project crudkit/crudkit-skeleton my-app --ignore-platform-reqs
 cd my-app
 ```
 
-Without Composer on your machine:
+- `-u` makes the files yours rather than root's.
+- `--ignore-platform-reqs` is needed because the `composer` image lacks the `intl` and `pdo_pgsql` extensions; the project's own PHP container has them.
+
+With PHP 8.5 and Composer on your machine:
 
 ```bash
-docker run --rm -it -v "$PWD":/app -w /app composer create-project crudkit/crudkit-skeleton my-app --ignore-platform-reqs
+composer create-project crudkit/crudkit-skeleton my-app
+cd my-app
 ```
 
 Then:
